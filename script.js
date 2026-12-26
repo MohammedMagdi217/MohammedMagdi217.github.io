@@ -70,7 +70,9 @@
     for (const id in tiles) {
       const r = out[id], t = tiles[id];
       if (!r || (p >= 1 && !F.S[k][id]) || r.w < 1 || r.h < 1 || r.x > cw || r.y > ch || r.x + r.w < 0 || r.y + r.h < 0) { t.style.visibility = "hidden"; continue; }
-      t.style.visibility = "visible"; t.style.transform = `translate3d(${r.x}px,${r.y}px,0)`; t.style.width = r.w + "px"; t.style.height = r.h + "px";
+      /* at rest, sit on whole screen pixels so pictures and text stay sharp */
+      const d = devicePixelRatio || 1, at = p >= 1 ? v => Math.round(v * d) / d : v => v, x = at(r.x), y = at(r.y), w = at(r.x + r.w) - x, h = at(r.y + r.h) - y;
+      t.style.visibility = "visible"; t.style.transform = `translate3d(${x}px,${y}px,0)`; t.style.width = w + "px"; t.style.height = h + "px";
     }
     for (const t of typed) {
       const [a, b] = TYPED[t.k], q = Math.min(1, Math.max(0, (pos - (t.k - 1) - a) / (b - a))), n = Math.round(q * t.text.length), mid = q > 0 && q < 1, key = n + (mid ? "c" : "");
