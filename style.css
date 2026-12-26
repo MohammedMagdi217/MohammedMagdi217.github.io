@@ -87,9 +87,10 @@ html:not(.js) .tile{margin-bottom:16px;min-height:200px}html:not(.js) .foot{disp
 .feat .lead{font-size:clamp(18px,1.4vw,20px);line-height:1.4;margin:8px 0 28px;text-wrap:pretty}
 dt{font-weight:500}.feat dd{color:var(--soft);margin:4px 0 16px;max-width:60ch;text-wrap:pretty}.feat dd:last-child{margin-bottom:0}
 .recon{display:grid;grid-template-columns:calc((100% - 20px)*7/12 + 20px) 1fr}.recon .scene{display:grid;place-items:center;padding:32px;min-height:480px}.recon svg{width:100%;max-width:680px}
-#match rect{fill:#3E3E43}#match .b{fill:#85858C}#match path{fill:none;stroke:var(--ink);stroke-width:2;stroke-dasharray:1;stroke-dashoffset:1;transition:stroke-dashoffset .8s cubic-bezier(.65,0,.35,1)}#match circle{fill:var(--ink);opacity:0;transition:opacity .3s}
-#match .odd rect:first-child{fill:none;stroke:var(--ink);stroke-width:2;stroke-dasharray:6 6}#match text{font:500 15px var(--sans);fill:var(--ink);opacity:0;transition:opacity .4s 1.6s}
-.on #match path{stroke-dashoffset:0}.on #match text,.on #match circle{opacity:1}
+#match rect{fill:#3E3E43}#match .b{fill:#85858C}#match path{fill:none;stroke:var(--ink);stroke-width:2;stroke-dasharray:1}#match circle{fill:var(--ink)}
+#match .odd rect:first-child{fill:none;stroke:var(--ink);stroke-width:2;stroke-dasharray:6 6}#match text{font:500 15px var(--sans);fill:var(--ink)}
+#match g{transform-box:fill-box;transform-origin:center}.kili .find>*{transform-origin:0 50%}
+.js .wrap,.js .contact{overflow-x:clip}
 .pair{display:grid;grid-template-columns:5fr 7fr;grid-template-rows:auto auto auto 1fr;gap:0 20px}.pair .feat{display:grid;grid-row:span 4;grid-template-rows:subgrid}.pair .txt{display:grid;grid-row:span 3;grid-template-rows:subgrid;align-content:start}.pair .scene{height:400px}
 .salma .scene{padding:clamp(24px,2.8vw,40px)}.salma .chat .in{background:#3E3E43}.salma .cap{left:clamp(24px,2.8vw,40px)}
 .kili .k{position:absolute;right:12%;bottom:7%;height:80%;width:auto;max-width:none}.kili .find{left:8%;width:44%;top:50%;transform:translateY(-50%)}

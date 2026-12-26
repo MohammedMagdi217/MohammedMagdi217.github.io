@@ -140,11 +140,100 @@
   const left = [92, 70, 104, 82, 60], order = [1, 0, 3, 2, -1]; let m = "";
   left.forEach((w, i) => { const y = 20 + i * 60; m += row(14, y, w, order[i] < 0 ? "odd" : ""); });
   [0, 1, 2, 3].forEach(i => { const from = order.indexOf(i); if (from >= 0) m += row(346, 20 + i * 60, left[from] || 70); });
-  order.forEach((o, i) => { if (o >= 0) { const a = 41 + i * 60, b = 41 + o * 60; m += `<path pathLength="1" style="transition-delay:${i * .16}s" d="M220 ${a}C280 ${a} 280 ${b} 340 ${b}"/><circle cx="220" cy="${a}" r="4.5"/><circle cx="340" cy="${b}" r="4.5"/>`; } });
+  order.forEach((o, i) => { if (o >= 0) { const a = 41 + i * 60, b = 41 + o * 60; m += `<path pathLength="1" d="M220 ${a}C280 ${a} 280 ${b} 340 ${b}"/><circle cx="220" cy="${a}" r="4.5"/><circle cx="340" cy="${b}" r="4.5"/>`; } });
   m += `<text x="232" y="286">Issue identified</text>`;
   $("#match").innerHTML = m;
-  const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add("on"); io.unobserve(e.target); } }), { threshold: .35 });
-  io.observe($(".recon .scene"));
+  /* ---------- below the opening: loose pieces settle into place as you scroll ---------- */
+  const moves = [], vh = () => $(".stage").clientHeight, clamp = v => Math.min(1, Math.max(0, v));
+  /* start and end: how far down the screen the anchor's top edge is, 1 = bottom edge, .5 = middle */
+  const move = (el, paint, { at = el, start = 1, end = .66 } = {}) => el && moves.push({ el, paint, at, start, end, now: -1 });
+  const ease = bez(.3, .25, .4, 1);
+  const slide = (x, y, fade = 0, turn = 0) => (el, p) => {
+    const q = 1 - ease(p);
+    el.style.transform = q ? `translate3d(${(x * q).toFixed(2)}%,${(y * q).toFixed(1)}px,0) rotate(${(turn * q).toFixed(2)}deg)` : "";
+    if (fade) el.style.opacity = q ? clamp(p * 2.2) : "";
+  };
+  const part = (p, i, n, len = .5) => clamp((p - (n > 1 ? i / (n - 1) : 0) * (1 - len)) / len);
+
+  /* titles are typed, like the ones in the opening */
+  $$(".open h2, .mid h3, .contact h2").forEach(el => {
+    const text = el.textContent; let shown = -1;
+    el.setAttribute("aria-label", text);
+    move(el, (_, p) => {
+      const n = Math.round(p * text.length); if (n === shown) return; shown = n;
+      if (n === text.length) { el.textContent = text; return; }
+      const span = (c, t = "") => Object.assign(document.createElement("span"), { className: c, textContent: t });
+      el.replaceChildren(text.slice(0, n), ...(n ? [span("caret")] : []), span("rest", text.slice(n)));
+    }, { start: .94, end: .58 });
+  });
+  $$(".open p, .mid p, .wrap > .sub").forEach(el => move(el, slide(0, 70, 1), { end: .7 }));
+  /* dates and labels come from the left, details from the right */
+  $$(".exp li, .rows a").forEach(el => { move(el.firstElementChild, slide(-45, 0, 1), { at: el, end: .6 }); move(el.lastElementChild, slide(24, 0, 1), { at: el, end: .6 }); });
+  $$(".skills dt").forEach(el => { move(el, slide(-45, 0, 1), { end: .6 }); move(el.nextElementSibling, slide(24, 0, 1), { at: el, end: .6 }); });
+
+  /* cards slide in from the sides and lock together, like the tiles in the opening */
+  move($(".recon .scene"), slide(-34, 0), { end: .4 });
+  move($(".recon .txt"), slide(34, 0), { end: .4 });
+  $$(".demos article").forEach((el, i) => move(el, slide(i % 2 ? 46 : -46, 40), { end: .48 }));
+  $$(".webapp figure").forEach((el, i) => move(el, slide(i ? (i % 2 ? -30 : 30) : 0, i ? 40 : 130), { end: .46 }));
+  $$(".pair .feat").forEach((el, i) => move(el, slide(i ? 46 : -46, 40), { end: .48 }));
+
+  /* matching: loose rows line up, the lines are drawn, the odd one is marked */
+  const rows = $$("#match g"), lines = $$("#match path"), ends = $$("#match circle"), odd = $("#match text");
+  move($(".recon .scene"), (_, p) => {
+    rows.forEach((r, i) => {
+      const q = 1 - E.io(clamp(p / .5 - i * .03));
+      r.style.transform = q ? `translate(${Math.sin(i * 2.3) * 46 * q}px,${Math.cos(i * 1.7) * 58 * q}px) rotate(${Math.sin(i * 3.1) * 16 * q}deg)` : "";
+    });
+    lines.forEach((l, i) => {
+      const q = E.io(part(clamp((p - .5) / .4), i, lines.length));
+      l.style.strokeDashoffset = 1 - q; ends[i * 2].style.opacity = q > 0 ? 1 : 0; ends[i * 2 + 1].style.opacity = q > .95 ? 1 : 0;
+    });
+    odd.style.opacity = clamp((p - .9) / .1);
+  }, { start: .85, end: .12 });
+
+  /* the chat arrives message by message */
+  const says = $$(".salma .chat p");
+  move($(".salma .chat"), (_, p) => says.forEach((el, i) => {
+    const q = E.out(part(p, i, says.length, .28));
+    el.style.opacity = q < 1 ? q : ""; el.style.transform = q < 1 ? `translateY(${18 * (1 - q)}px) scale(${.94 + .06 * q})` : "";
+  }), { start: .8, end: .3 });
+
+  /* Kili walks in, then the results fill up */
+  const kili = $(".kili .k"), found = $$(".kili .find > *");
+  move($(".kili .scene"), (_, p) => {
+    const w = clamp(p / .7), left = 1 - E.io(w), step = Math.sin(w * Math.PI * 4);
+    kili.style.transform = left ? `translate(${left * 170}%,${-Math.abs(step) * 10}px) rotate(${step * 3 * left}deg)` : "";
+    found.forEach((el, i) => { const q = E.out(part(clamp((p - .3) / .7), i, found.length)); el.style.transform = q < 1 ? `scaleX(${q})` : ""; el.style.opacity = q < .1 ? 0 : ""; });
+  }, { start: .85, end: .25 });
+
+  /* certificates start as a loose pile and end as a grid */
+  $$(".certs > li").forEach((el, i) => move(el, slide(Math.sin(i * 2.4 + 1) * 38, 90 + Math.cos(i * 1.9) * 50, 0, Math.sin(i * 3.7 + 2) * 15), { end: .5 }));
+  move($(".contact > div"), (el, p) => { const q = 1 - ease(p); el.style.clipPath = q ? `inset(0 ${q * 14}% round 20px)` : ""; el.style.transform = q ? `translateY(${q * 140}px)` : ""; }, { end: .5 });
+
+  /* place in the page, ignoring any move in progress */
+  const topOf = el => { let y = 0; for (; el; el = el.offsetParent) y += el.offsetTop; return y; };
+  function place() {
+    const h = vh(), last = document.documentElement.scrollHeight - innerHeight;
+    for (const m of moves) { const y = topOf(m.at); m.b = Math.min(y - h * m.end, last - 90); m.a = Math.min(y - h * m.start, m.b - h * .2); }
+  }
+  let rolling = false, before = 0;
+  function settle(jump) {
+    const now = performance.now(), pull = jump === true ? 1 : 1 - Math.exp(-Math.min(.05, (now - before) / 1000) * 11);
+    before = now; let busy = false;
+    for (const m of moves) {
+      const goal = still.matches ? 1 : clamp((scrollY - m.a) / (m.b - m.a)); if (goal === m.now) continue;
+      let v = m.now < 0 ? goal : m.now + (goal - m.now) * pull; if (Math.abs(goal - v) < .002) v = goal; else busy = true;
+      m.now = v; m.paint(m.el, v);
+    }
+    if (busy) requestAnimationFrame(settle); else rolling = false;
+  }
+  const roll = () => { if (!rolling) { rolling = true; before = performance.now() - 16; requestAnimationFrame(settle); } };
+  place(); settle(true);
+  addEventListener("scroll", roll, { passive: true });
+  still.addEventListener("change", roll);
+  addEventListener("resize", () => { place(); roll(); });
+  new ResizeObserver(() => { place(); roll(); }).observe($("main"));
 
   /* ---------- certificates ---------- */
   const box = $("#box"), pic = $("img", box);
