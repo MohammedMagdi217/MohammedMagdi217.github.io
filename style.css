@@ -21,7 +21,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 :focus-visible{outline:2px solid var(--ink);outline-offset:3px}
 .skip{position:fixed;left:16px;top:-80px;z-index:20;background:var(--key);color:var(--key-ink);padding:12px 20px;border-radius:10px}.skip:focus{top:12px}
 .btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 20px;border:0;border-radius:10px;background:var(--card2);color:var(--ink);font-weight:500;font-size:16px;text-decoration:none;white-space:nowrap;transition:background-color .2s,transform .2s}
-.btn:hover{background:var(--line)}.btn:active{transform:scale(.98)}
+.btn:hover{background:var(--line)}.btn:active{transform:scale(.97)}
 .btn.solid{background:var(--key);color:var(--key-ink)}.btn.solid:hover{background:#D9D9DE}
 .nav{position:fixed;z-index:10;inset:0 0 auto;height:72px;padding:0 24px;display:flex;align-items:center;gap:8px;background:var(--page)}
 .brand{font-size:18px;font-weight:600;text-decoration:none;margin-right:auto}
@@ -89,8 +89,8 @@ dt{font-weight:500}.feat dd{color:var(--soft);margin:4px 0 16px;max-width:60ch;t
 .recon{display:grid;grid-template-columns:calc((100% - 20px)*7/12 + 20px) 1fr}.recon .scene{display:grid;place-items:center;padding:32px;min-height:480px}.recon svg{width:100%;max-width:680px}
 #match rect{fill:#3E3E43}#match .b{fill:#85858C}#match path{fill:none;stroke:var(--ink);stroke-width:2;stroke-dasharray:1}#match circle{fill:var(--ink)}
 #match .odd rect:first-child{fill:none;stroke:var(--ink);stroke-width:2;stroke-dasharray:6 6}#match text{font:500 15px var(--sans);fill:var(--ink)}
-#match g{transform-box:fill-box;transform-origin:center}.kili .find>*{transform-origin:0 50%}
-.js main{overflow-x:clip}
+#match g{transform-box:fill-box;transform-origin:center}
+.wait{opacity:0}
 .pair{display:grid;grid-template-columns:5fr 7fr;grid-template-rows:auto auto auto 1fr;gap:0 20px}.pair .feat{display:grid;grid-row:span 4;grid-template-rows:subgrid}.pair .txt{display:grid;grid-row:span 3;grid-template-rows:subgrid;align-content:start}.pair .scene{height:400px}
 .salma .scene{padding:clamp(24px,2.8vw,40px)}.salma .chat .in{background:#3E3E43}.salma .cap{left:clamp(24px,2.8vw,40px)}
 .kili .k{position:absolute;right:12%;bottom:7%;height:80%;width:auto;max-width:none}.kili .find{left:8%;width:44%;top:50%;transform:translateY(-50%)}
