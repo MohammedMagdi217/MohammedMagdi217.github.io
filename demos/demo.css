@@ -1,0 +1,27 @@
+@font-face{font-family:"Schibsted Grotesk";src:url(../fonts/schibsted-grotesk-latin-wght-normal.woff2) format("woff2");font-weight:400 900;font-display:swap}
+@font-face{font-family:"Red Hat Mono";src:url(../fonts/red-hat-mono-latin-wght-normal.woff2) format("woff2");font-weight:300 700;font-display:swap}
+:root{color-scheme:dark;--page:#060607;--card:#17171A;--ink:#F4F4F6;--soft:#ABABB3;--line:#303035;--teal:#DADADF;--tint:#2B2B30;--red:#FF8A73;--red-t:#3D211B}
+*{box-sizing:border-box}
+body{margin:0;background:var(--page);color:var(--ink);font:500 16px/1.5 "Schibsted Grotesk",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+.wrap{max-width:1160px;margin:auto;padding:28px 24px 64px}
+a{color:var(--teal);text-underline-offset:3px}
+.top{display:flex;gap:12px 24px;flex-wrap:wrap;justify-content:space-between;font-size:15px}
+h1{font-size:clamp(30px,4.4vw,52px);line-height:1.05;letter-spacing:-.025em;font-weight:500;margin:36px 0 12px;text-wrap:balance}
+h2{font-size:21px;line-height:1.25;letter-spacing:-.01em;margin:0 0 4px;font-weight:500}
+.lead{font-size:18px;color:var(--soft);max-width:64ch;margin:0 0 28px;text-wrap:pretty}
+.note{color:var(--soft);font-size:15px;margin:0 0 18px;max-width:70ch}
+.card{background:var(--card);border-radius:16px;padding:26px;margin-top:18px}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:18px}.cols>.card{min-width:0}
+table{border-collapse:collapse;width:100%;font-size:15px}th{text-align:left;font-weight:500;color:var(--soft);font-size:14px}
+td.mono,.scroll td{white-space:nowrap}
+th,td{padding:9px 10px 9px 0;border-bottom:1px solid var(--line);vertical-align:top}tr:last-child td{border-bottom:0}
+.n{text-align:right;padding-right:0}
+code,.mono{font-family:"Red Hat Mono",ui-monospace,monospace;font-size:.92em}
+.scroll{overflow-x:auto}
+button{font:inherit;color:inherit;cursor:pointer}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
+.chips button{border:1px solid var(--line);background:none;border-radius:10px;padding:7px 14px;font-size:15px}
+.chips button:hover{border-color:var(--teal)}.chips button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:#0B0B0C}
+:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+.tag{display:inline-block;border-radius:10px;padding:2px 10px;font-size:14px;font-weight:500;background:var(--tint);color:var(--ink)}.tag.bad{background:var(--red-t);color:#FFB4A3}
+@media(max-width:780px){.cols{grid-template-columns:1fr}.wrap{padding:20px 14px 48px}.card{padding:18px;border-radius:12px}}

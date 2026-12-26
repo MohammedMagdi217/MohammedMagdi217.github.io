@@ -1,0 +1,23 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="icon" href="../assets/favicon.svg"><link rel="stylesheet" href="demo.css"><title>Delivery payout checker</title><style>
+.bars{display:grid;gap:14px}.row{display:grid;grid-template-columns:230px 1fr 110px;gap:14px;align-items:center;width:100%;text-align:left;border:0;background:none;padding:4px 0}
+.row i{display:block;height:20px;border-radius:0 4px 4px 0;background:var(--teal);min-width:3px}.row:not(:first-child):hover i{filter:brightness(.85)}.row.late i{background:#66666D}
+.big{font-size:clamp(40px,6vw,68px);line-height:1;letter-spacing:-.03em;font-weight:500;margin:6px 0 8px}.src{margin:0;padding:0;list-style:none}.src li{display:flex;justify-content:space-between;border-bottom:1px solid var(--line);padding:11px 0}.src li:last-child{border:0}
+.list{max-height:420px;overflow:auto}thead th{position:sticky;top:0;background:var(--card)}@media(max-width:780px){.row{grid-template-columns:1fr auto}.row>span:nth-child(2){grid-column:1/-1;grid-row:2}}</style></head><body>
+<div class="wrap"><nav class="top"><a href="../index.html#projects">Back to portfolio</a><a href="https://github.com/MohammedMagdi217/MohammedMagdi217.github.io/tree/main/code/payout-checker">Read the code</a></nav>
+<main><h1>Delivery payout checker</h1><p class="lead">A café sells through two delivery apps. This compares its orders, the app statements and the bank, then lists what to claim back. Personal project on invented data, AI-assisted.</p>
+<div class="cols"><section class="card"><h2>Can be claimed back</h2><p class="big" id="claim"></p><p class="note" id="late"></p></section>
+<section class="card"><h2>What was compared</h2><ul class="src" id="src"></ul></section></div>
+<section class="card"><h2>Where the money went</h2><p class="note">Select a row to see its orders below.</p><div class="bars" id="bars"></div></section>
+<section class="card"><h2 id="lt">Claim list</h2><p class="note" id="ln"></p><div class="chips" id="chips"></div><div class="scroll list" tabindex="0" role="region" aria-label="Claim list"><table><thead><tr><th>Reference</th><th>App</th><th>Order date</th><th>Problem</th><th class="n">Amount</th></tr></thead><tbody id="tb"></tbody></table></div></section></main></div>
+<script>const D=/*DATA*/;
+const L={missing_order:"Delivered but never paid",commission_too_high:"Commission above contract",refund_on_delivered:"Refunded after delivery",payout_short:"Bank paid less than stated",payout_not_received:"Payout still on its way"};
+const m=x=>x.toLocaleString("en",{minimumFractionDigits:2,maximumFractionDigits:2}),$=s=>document.getElementById(s);
+const G=Object.keys(L).map(k=>{const r=D.findings.filter(f=>f.problem==k);return{k,n:r.length,t:r.reduce((a,b)=>a+b.amount,0)}}).sort((a,b)=>(a.k=="payout_not_received")-(b.k=="payout_not_received")||b.t-a.t);
+const late=G.find(g=>g.k=="payout_not_received"),claim=G.filter(g=>g!=late).reduce((a,g)=>a+g.t,0);
+$("claim").textContent=m(claim);$("late").textContent=`Another ${m(late.t)} is only late, so it is kept apart from the claim.`;
+$("src").innerHTML=[["Orders",D.sources.orders],["Statement lines",D.sources.statement],["Bank payouts",D.sources.bank],["Problems found",D.findings.length]].map(([a,b])=>`<li><span>${a}</span><b>${b.toLocaleString("en")}</b></li>`).join("");
+const mx=Math.max(...G.map(g=>g.t));$("bars").innerHTML=G.map(g=>`<button class="row ${g==late?"late":""}" data-k="${g.k}"><span>${L[g.k]}</span><span><i style="width:${100*g.t/mx}%"></i></span><b class="n">${m(g.t)}</b></button>`).join("");
+$("chips").innerHTML=`<button data-k="">All</button>`+G.map(g=>`<button data-k="${g.k}">${L[g.k]} (${g.n})</button>`).join("");
+function show(k){document.querySelectorAll("#chips button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.k==k));const r=D.findings.filter(f=>!k||f.problem==k);$("ln").textContent=`${r.length} ${r.length==1?"line":"lines"}, ${m(r.reduce((a,b)=>a+b.amount,0))} in total.`;
+$("tb").innerHTML=r.map(f=>`<tr><td class="mono">${f.ref}</td><td>${f.app}</td><td>${f.order_date||"Whole batch"}</td><td>${L[f.problem]}</td><td class="n">${m(f.amount)}</td></tr>`).join("")}
+document.addEventListener("click",e=>{const b=e.target.closest("[data-k]");if(b){show(b.dataset.k);if(b.classList.contains("row"))$("lt").scrollIntoView({behavior:matchMedia("(prefers-reduced-motion:reduce)").matches?"auto":"smooth"})}});show("");</script></body></html>

@@ -1,0 +1,154 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="icon" href="../assets/favicon.svg"><link rel="stylesheet" href="demo.css"><title>Restaurant group analytics</title><style>
+.wrap{max-width:1360px}.top{margin-bottom:28px}h1{margin:0 0 10px}.lead{margin-bottom:24px}
+.board{display:grid;grid-template-columns:repeat(12,1fr);gap:16px}.board>*{grid-column:1/-1;min-width:0}.card{margin:0;padding:24px}
+.filters{display:flex;flex-wrap:wrap;gap:10px 12px;align-items:center;position:sticky;top:0;z-index:5;background:var(--page);padding:12px 0}
+.seg{display:flex;background:var(--card);border-radius:12px;padding:4px}.seg button{border:0;background:none;border-radius:8px;padding:7px 14px;font-size:15px;color:var(--soft);white-space:nowrap}.seg button:hover{color:var(--ink)}.seg button[aria-pressed=true]{background:var(--ink);color:#0B0B0C}
+select,.ghost{font:inherit;font-size:15px;color:inherit;background:var(--card);border:1px solid transparent;border-radius:12px;padding:10px 14px}select:hover,.ghost:hover{border-color:#55555C}.card .ghost{background:var(--tint)}.ghost[hidden]{display:none}.push{margin-left:auto}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);background:var(--card);border-radius:16px;overflow:hidden}
+.kpis button{border:0;background:none;text-align:left;padding:20px 24px;border-top:3px solid transparent}.kpis button:hover{background:#1E1E22}.kpis button[aria-pressed=true]{background:#212125;border-top-color:var(--ink)}
+.kpis span{display:block;color:var(--soft);font-size:15px}.kpis b{display:block;font-weight:500;font-size:clamp(24px,2.7vw,36px);letter-spacing:-.02em;line-height:1.25}
+.bad{color:#FFB4A3!important}.w8{grid-column:span 8!important}.w4{grid-column:span 4!important}
+.hd{display:flex;justify-content:space-between;gap:8px 16px;flex-wrap:wrap;align-items:start}.hd .note{margin-bottom:12px}
+.key{display:flex;flex-wrap:wrap;gap:4px 18px;font-size:14px;color:var(--soft);margin-bottom:8px}.key i{display:inline-block;width:18px;height:0;border-top:2px solid var(--ink);vertical-align:middle;margin-right:7px}.key .p{border-color:#85858C}.key .f{border-top-style:dashed}
+.plot{position:relative}.plot svg{display:block;width:100%;height:300px;touch-action:pan-y}.plot text{font:400 13px "Schibsted Grotesk",sans-serif;fill:var(--soft)}
+.tip{position:absolute;top:0;pointer-events:none;background:#2F2F35;border-radius:10px;padding:10px 12px;font-size:14px;line-height:1.45;white-space:nowrap;visibility:hidden;z-index:2}.tip b{font-weight:500}.tip div{display:flex;justify-content:space-between;gap:18px;color:var(--soft)}.tip div span:last-child{color:var(--ink)}
+.why{list-style:none;margin:14px 0 0;padding:0}.why li{padding:11px 0;border-top:1px solid var(--line)}.why div{display:flex;justify-content:space-between;gap:12px}.why div span:last-child{}.why svg{display:block;width:100%;height:8px;margin-top:7px}
+.branch{display:grid;gap:4px;width:100%;border:0;background:none;text-align:left;padding:10px;margin:0 -10px;width:calc(100% + 20px);border-radius:12px}.branch:hover{background:#212125}.branch[aria-pressed=true]{background:var(--tint)}.branch div{display:flex;justify-content:space-between;gap:12px}.branch small{color:var(--soft);font-size:14px}.track{position:relative;height:12px;margin:4px 0;background:#2B2B30;border-radius:4px}.track i{position:absolute;inset:0 auto 0 0;background:#DADADF;border-radius:0 4px 4px 0}.track u{position:absolute;top:-4px;bottom:-4px;width:2px;background:var(--ink);box-shadow:0 0 0 2px var(--card)}
+.heat{display:grid;grid-template-columns:44px repeat(14,1fr);gap:3px;font-size:13px;color:var(--soft);align-items:center}.heat i{height:44px;border-radius:5px;display:block}.heat i:hover,.heat i:focus-visible{outline:2px solid var(--ink);outline-offset:1px}.heat span{text-align:center}.heat .d{text-align:left}
+.ramp{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--soft)}.ramp i{width:110px;height:8px;border-radius:4px;background:linear-gradient(90deg,#232327,#F4F4F6)}
+th button{border:0;background:none;padding:0;font:inherit;color:inherit}th button:hover{color:var(--ink)}th[aria-sort] button{color:var(--ink)}th.n{text-align:right}
+.mbar{display:inline-block;width:90px;height:8px;border-radius:4px;background:#2B2B30;margin-left:12px;vertical-align:middle;overflow:hidden}.mbar i{display:block;height:100%;background:#A6A6AD}
+.tbl{max-height:300px;overflow:auto}.tbl thead th{position:sticky;top:0;background:var(--card)}
+@media(max-width:1000px){.w8,.w4{grid-column:1/-1!important}}
+@media(max-width:760px){.kpis{grid-template-columns:1fr 1fr}.kpis button{padding:14px 16px}.filters{position:static}.seg{width:100%;overflow-x:auto}.seg button{padding:7px 11px;flex:1}.push{margin-left:0}.card{padding:18px 16px}.heat{grid-template-columns:32px repeat(14,1fr);gap:2px;font-size:11px}.heat i{height:26px;border-radius:3px}.heat span:nth-child(odd):not(.d){visibility:hidden}.mbar{display:none}.card .n{padding-left:16px}.plot svg{height:240px}}
+</style></head><body>
+<div class="wrap"><nav class="top"><a href="../index.html#webapp">Back to portfolio</a></nav>
+<h1>Restaurant group analytics</h1><p class="lead">An analytics dashboard built around one business: four branches, three ways to order and a daily sales plan. Every figure is worked out from two years of invented sales, up to 30 November 2026. Personal project, AI-assisted.</p>
+<main class="board">
+<div class="filters" role="group" aria-label="Filters"><div class="seg" id="per"></div><select id="fb" aria-label="Branch"></select><select id="fc" aria-label="Order type"></select><button class="ghost" id="reset" hidden>Clear filters</button><button class="ghost push" id="csv">Download CSV</button></div>
+<div class="kpis" id="kpis" role="group" aria-label="Choose the measure in the chart"></div>
+<section class="card w8"><div class="hd"><div><h2 id="ct"></h2><p class="note" id="cn"></p></div><button class="ghost" id="tv" aria-pressed="false">Show as table</button></div><div class="key" id="key"></div><div class="plot" id="plot"><svg role="img" tabindex="0"></svg><div class="tip"></div></div><div class="tbl" id="tbl" hidden></div></section>
+<section class="card w4"><h2>What changed</h2><p class="note" id="wn" style="margin:0"></p><ul class="why" id="why"></ul></section>
+<section class="card w4"><h2>Branches against plan</h2><p class="note">The line marks the plan. Select a branch to filter everything.</p><div id="br"></div></section>
+<section class="card w8"><div class="hd"><div><h2>When orders come in</h2><p class="note" id="hn"></p></div><div class="ramp"><span>Quiet</span><i></i><span>Busy</span></div></div><div class="plot"><div class="heat" id="heat"></div><div class="tip"></div></div></section>
+<section class="card"><h2>Menu performance</h2><p class="note">Select a column to sort. A margin under 55% is shown in red.</p><div class="scroll"><table id="menu"></table></div></section>
+</main></div>
+<script>
+const $ = s => document.querySelector(s);
+const BR = ["Harbour", "Old Town", "University", "Airport Road"], CH = ["Dine-in", "Takeaway", "Delivery"], DW = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+const MENU = [["Lamb ouzi", 58, 24], ["Mixed grill", 52, 20], ["Chicken kabsa", 36, 13], ["Vegetable biryani", 28, 9], ["Fattoush", 18, 5], ["Lentil soup", 14, 3.5], ["Kunafa", 22, 7.5], ["Fresh juice", 15, 5]];
+const N = 728, NB = 4, NC = 3, NP = MENU.length, H0 = 10, NH = 14, END = Date.UTC(2026, 10, 30), DAY = 864e5;
+const date = i => new Date(END - (N - 1 - i) * DAY), dow = i => date(i).getUTCDay(), fmtD = (i, y) => date(i).toLocaleDateString("en-GB", { day: "numeric", month: "short", ...(y && { year: "numeric" }), timeZone: "UTC" });
+
+/* ---------- invented sales: orders per hour, then dishes per order ---------- */
+let seed = 20261130; const rnd = () => { seed = (seed + 0x6D2B79F5) | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+const hours = new Uint16Array(N * NB * NC * NH), qty = new Uint16Array(N * NB * NC * NP), plan = new Float32Array(N * NB * NC), cell = (d, b, c) => (d * NB + b) * NC + c;
+const SIZE = [150, 120, 95, 80], MIXC = [[.55, .2, .25], [.6, .22, .18], [.3, .4, .3], [.25, .35, .4]], GROW = [.05, .1, .22, .16], WEEK = [.95, .82, .85, .92, 1.15, 1.3, 1.18], TASTE = [.16, .15, .42, .22, .4, .24, .3, .5], SPEND = TASTE.reduce((s, t, p) => s + t * MENU[p][1], 0);
+const hourShape = (h, w, c) => { const g = (m, s) => Math.exp(-((h - m) ** 2) / (2 * s * s)); return .06 + g(13.5, 1.4) * (w === 5 ? .7 : 1) + g(20, 1.7) * (w > 3 ? 1.5 : 1.05) * (c === 2 ? 1.25 : 1); };
+const cost = (d, p) => MENU[p][2] * (1 + .04 * d / N) * (p === 0 && d >= N - 75 ? 1.22 : 1);
+for (let d = 0; d < N; d++) for (let b = 0; b < NB; b++) for (let c = 0; c < NC; c++) {
+  const w = dow(d), k = cell(d, b, c), season = 1 + .08 * Math.cos((d - N + 20) / 364 * 2 * Math.PI), base = SIZE[b] * MIXC[b][c] * WEEK[w] * (1 + GROW[b] * d / 364) * season;
+  let mult = 1; if (b === 0 && c === 2 && d >= N - 26) mult = .56; if (b === 2 && c === 1 && d >= N - 60) mult = 1.28;
+  plan[k] = base * SPEND * 1.02; const day = base * mult * (.9 + rnd() * .2), shape = Array.from({ length: NH }, (_, h) => hourShape(H0 + h, w, c)), tot = shape.reduce((a, x) => a + x); let n = 0;
+  for (let h = 0; h < NH; h++) { const e = day * shape[h] / tot, v = Math.max(0, Math.floor(e * (.75 + rnd() * .5) + rnd())); hours[k * NH + h] = v; n += v; }
+  for (let p = 0; p < NP; p++) qty[k * NP + p] = Math.max(0, Math.round(n * TASTE[p] * (c === 2 && p === 7 ? .6 : 1) * (.85 + rnd() * .3)));
+}
+
+/* ---------- calculations ---------- */
+const S = { per: 28, b: -1, c: -1, m: "rev", sort: "rev", dir: -1, table: false };
+const PER = [[7, "7 days"], [28, "4 weeks"], [91, "13 weeks"], [364, "12 months"]];
+const cells = function* (d, b = S.b, c = S.c) { for (let i = 0; i < NB; i++) if (b < 0 || b === i) for (let j = 0; j < NC; j++) if (c < 0 || c === j) yield cell(d, i, j); };
+function sum(from, to, b = S.b, c = S.c) {
+  const r = { rev: 0, cost: 0, ord: 0, plan: 0 };
+  for (let d = from; d < to; d++) for (const k of cells(d, b, c)) { r.plan += plan[k]; for (let h = 0; h < NH; h++) r.ord += hours[k * NH + h]; for (let p = 0; p < NP; p++) { const q = qty[k * NP + p]; r.rev += q * MENU[p][1]; r.cost += q * cost(d, p); } }
+  return r;
+}
+const num = (n, f = 0) => n.toLocaleString("en-US", { minimumFractionDigits: f, maximumFractionDigits: f });
+const M = {
+  rev: { name: "Revenue", of: r => r.rev, f: v => num(v) }, mar: { name: "Gross margin", of: r => r.rev ? 100 * (1 - r.cost / r.rev) : 0, f: v => num(v, 1) + "%", pts: true },
+  ord: { name: "Orders", of: r => r.ord, f: v => num(v) }, aov: { name: "Average order", of: r => r.ord ? r.rev / r.ord : 0, f: v => num(v, 2) }
+};
+const delta = (m, a, b) => m.pts ? a - b : b ? 100 * (a / b - 1) : 0, showDelta = (m, v) => (v > -.05 ? "+" : "−") + num(Math.abs(v), 1) + (m.pts ? " points" : "%");
+/* Forecast: the average of the same weekday over the last four weeks, moved by the change between those weeks and the four before. */
+function forecast(n) {
+  const add = (a, b, w) => ({ rev: a.rev + b.rev * w, cost: a.cost + b.cost * w, ord: a.ord + b.ord * w }), zero = { rev: 0, cost: 0, ord: 0 };
+  const now = sum(N - 28, N), was = sum(N - 56, N - 28), step = key => was[key] ? Math.max(.94, Math.min(1.06, (now[key] / was[key]) ** .25)) : 1, g = { rev: step("rev"), cost: step("cost"), ord: step("ord") };
+  const wk = Array.from({ length: 7 }, (_, i) => [1, 2, 3, 4].reduce((a, w) => add(a, sum(N - 7 * w + i, N - 7 * w + i + 1), .25), zero));
+  return Array.from({ length: n }, (_, i) => { const w = wk[i % 7], t = 1 + i / 7; return { rev: w.rev * g.rev ** t, cost: w.cost * g.cost ** t, ord: w.ord * g.ord ** t }; });
+}
+function series() {
+  const step = S.per > 100 ? 7 : 1, n = S.per / step, now = [], was = []; for (let i = 0; i < n; i++) { const a = N - S.per + i * step; now.push({ i: a, ...sum(a, a + step) }); was.push({ i: a - S.per, ...sum(a - S.per, a - S.per + step) }); }
+  const days = S.per === 7 ? 3 : S.per === 28 ? 7 : S.per === 91 ? 14 : 42, raw = forecast(days), next = []; for (let i = 0; i < days; i += step) next.push(raw.slice(i, i + step).reduce((a, r) => ({ rev: a.rev + r.rev, cost: a.cost + r.cost, ord: a.ord + r.ord }), { rev: 0, cost: 0, ord: 0 })); next.forEach((r, i) => r.i = N + i * step);
+  return { step, now, was, next };
+}
+
+/* ---------- drawing ---------- */
+let data, geo;
+const nice = v => { const p = 10 ** Math.floor(Math.log10(v)), f = v / p; return (f <= 1 ? 1 : f <= 2 ? 2 : f <= 2.5 ? 2.5 : f <= 5 ? 5 : 10) * p; };
+function chart() {
+  const m = M[S.m], svg = $("#plot svg"), W = svg.clientWidth, H = svg.clientHeight, v = a => a.map(m.of), A = v(data.now), B = v(data.was), C = v(data.next), all = [...A, ...B, ...C];
+  let lo = 0, hi = Math.max(...all); if (S.m === "mar" || S.m === "aov") { const a = Math.min(...all), pad = (hi - a) * .35 || 1; lo = a - pad; hi += pad; }
+  const st = nice((hi - lo) / 4), y0 = Math.floor(lo / st) * st, y1 = Math.ceil(hi / st) * st, L = 58, R = 10, T = 8, Bm = 26, n = A.length + C.length, x = i => L + (W - L - R) * i / (n - 1), y = q => T + (H - T - Bm) * (1 - (q - y0) / (y1 - y0));
+  const line = (a, o = 0) => a.map((q, i) => `${i ? "L" : "M"}${x(i + o).toFixed(1)} ${y(q).toFixed(1)}`).join(""); let g = "";
+  const axis = q => S.m === "mar" ? num(q, st < 1 ? 1 : 0) + "%" : q >= 1000 ? num(q / 1000, q % 1000 && st < 1000 ? 1 : 0) + "k" : num(q, st < 1 ? 1 : 0);
+  for (let q = y0; q <= y1 + st / 9; q += st) g += `<line x1="${L}" x2="${W - R}" y1="${y(q)}" y2="${y(q)}" stroke="#2B2B30"/><text x="${L - 10}" y="${y(q) + 4}" text-anchor="end">${axis(q)}</text>`;
+  const every = Math.ceil(n / (W < 500 ? 4 : 8)), at = i => i < A.length ? data.now[i].i : data.next[i - A.length].i;
+  for (let i = 0; i < n; i += every) g += `<text x="${x(i)}" y="${H - 6}" text-anchor="${i ? "middle" : "start"}">${fmtD(at(i))}</text>`;
+  svg.innerHTML = g + `<rect x="${x(A.length - 1)}" y="${T}" width="${W - R - x(A.length - 1)}" height="${H - T - Bm}" fill="#fff" opacity=".035"/><path d="${line(B)}" fill="none" stroke="#85858C" stroke-width="2" stroke-linejoin="round"/><path d="${line(A)}" fill="none" stroke="#F4F4F6" stroke-width="2" stroke-linejoin="round"/><path d="${line([A.at(-1), ...C], A.length - 1)}" fill="none" stroke="#F4F4F6" stroke-width="2" stroke-dasharray="5 5"/><g class="cur" visibility="hidden"><line y1="${T}" y2="${H - Bm}" stroke="#85858C"/><circle r="5" fill="#F4F4F6" stroke="#17171A" stroke-width="2"/></g>`;
+  svg.setAttribute("aria-label", `${m.name} over the last ${PER.find(p => p[0] === S.per)[1]}, the period before and a forecast. Use the arrow keys to read values.`); geo = { x, y, n, A, B, C, at, W, L, R, i: -1 };
+}
+function point(i) {
+  const s = $("#plot svg"), t = $("#plot .tip"), c = s.querySelector(".cur"), m = M[S.m]; geo.i = i; if (i < 0) { t.style.visibility = "hidden"; c?.setAttribute("visibility", "hidden"); return; }
+  const f = i >= geo.A.length, q = f ? geo.C[i - geo.A.length] : geo.A[i], X = geo.x(i); c.setAttribute("visibility", "visible"); c.children[0].setAttribute("x1", X); c.children[0].setAttribute("x2", X); c.children[1].setAttribute("cx", X); c.children[1].setAttribute("cy", geo.y(q));
+  t.innerHTML = `<b>${data.step > 1 ? "Week of " : DW[new Date(END + (geo.at(i) - N + 1) * DAY).getUTCDay()] + " "}${fmtD(geo.at(i), true)}</b><div><span>${f ? "Forecast" : m.name}</span><span>${m.f(q)}</span></div>` + (f ? "" : `<div><span>Period before</span><span>${m.f(geo.B[i])}</span></div>`);
+  t.style.visibility = "visible"; t.style.left = Math.max(0, Math.min(geo.W - t.offsetWidth, X > geo.W / 2 ? X - t.offsetWidth - 14 : X + 14)) + "px";
+}
+{ const s = $("#plot svg"); s.onpointermove = e => { const r = s.getBoundingClientRect(); point(Math.max(0, Math.min(geo.n - 1, Math.round((e.clientX - r.left - geo.L) / (geo.W - geo.L - geo.R) * (geo.n - 1))))); }; s.onpointerleave = s.onblur = () => point(-1); s.onkeydown = e => { const k = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (k) { e.preventDefault(); point(Math.max(0, Math.min(geo.n - 1, (geo.i < 0 ? geo.A.length - 1 : geo.i + k)))); } }; }
+
+function why(a, b) {
+  const list = []; for (let i = 0; i < NB; i++) if (S.b < 0 || S.b === i) for (let j = 0; j < NC; j++) if (S.c < 0 || S.c === j) { const x = sum(N - S.per, N, i, j).rev, y = sum(N - 2 * S.per, N - S.per, i, j).rev; list.push({ name: `${BR[i]}, ${CH[j].toLowerCase()}`, v: x - y }); }
+  list.sort((p, q) => Math.abs(q.v) - Math.abs(p.v)); const top = list.slice(0, 4), rest = list.slice(4).reduce((s, r) => s + r.v, 0); if (list.length > 4) top.push({ name: "Everything else", v: rest });
+  const max = Math.max(...top.map(r => Math.abs(r.v)), 1), d = a.rev - b.rev; $("#wn").textContent = `Revenue is ${d < 0 ? "down" : "up"} ${num(Math.abs(d))} on the period before. The biggest moves:`;
+  $("#why").innerHTML = top.map(r => { const w = Math.abs(r.v) / max * 49; return `<li><div><span>${r.name}</span><span class="${r.v < 0 ? "bad" : ""}">${r.v < 0 ? "−" : "+"}${num(Math.abs(r.v))}</span></div><svg viewBox="0 0 100 8" preserveAspectRatio="none" aria-hidden="true"><rect x="49.8" width=".4" height="8" fill="#77777E"/><rect x="${r.v < 0 ? 50 - w : 50}" width="${w}" height="8" fill="${r.v < 0 ? "#FF8A73" : "#DADADF"}"/></svg></li>`; }).join("");
+}
+function branches() {
+  const rows = BR.map((n, i) => ({ n, i, ...sum(N - S.per, N, i, S.c) })), max = Math.max(...rows.map(r => Math.max(r.rev, r.plan)));
+  $("#br").innerHTML = rows.map(r => { const g = 100 * (r.rev / r.plan - 1); return `<button class="branch" data-b="${r.i}" aria-pressed="${S.b === r.i}"><div><span>${r.n}</span><span>${num(r.rev)}</span></div><span class="track"><i style="width:${r.rev / max * 98}%"></i><u style="left:${r.plan / max * 98}%"></u></span><small class="${g < -5 ? "bad" : ""}">${num(Math.abs(g), 1)}% ${g < 0 ? "under" : "over"} plan</small></button>`; }).join("");
+  document.querySelectorAll(".branch").forEach(b => b.onclick = () => { S.b = S.b === +b.dataset.b ? -1 : +b.dataset.b; render(); $(`.branch[data-b="${b.dataset.b}"]`).focus(); });
+}
+function heat() {
+  const t = Array.from({ length: 7 }, () => new Array(NH).fill(0)), days = new Array(7).fill(0); for (let d = N - S.per; d < N; d++) { const w = dow(d); days[w]++; for (const k of cells(d)) for (let h = 0; h < NH; h++) t[w][h] += hours[k * NH + h]; }
+  t.forEach((r, w) => r.forEach((v, h) => r[h] = days[w] ? v / days[w] : 0)); const max = Math.max(...t.flat()), hh = h => `${(h + 11) % 12 + 1} ${h < 12 ? "am" : "pm"}`; let best = [0, 0]; t.forEach((r, w) => r.forEach((v, h) => { if (v > t[best[0]][best[1]]) best = [w, h]; }));
+  $("#hn").textContent = `Average orders per hour. The busiest is ${["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"][best[0]]} at ${hh(H0 + best[1])}, with ${num(max)}.`;
+  const col = v => { const q = (v / max) ** 1.15, m = (a, b) => Math.round(a + (b - a) * q); return `rgb(${m(35, 244)},${m(35, 244)},${m(39, 246)})`; };
+  $("#heat").innerHTML = "<span></span>" + t[0].map((_, h) => `<span>${(H0 + h + 11) % 12 + 1}${H0 + h < 12 ? "a" : "p"}</span>`).join("") + t.map((r, w) => `<span class="d">${DW[w]}</span>` + r.map((v, h) => `<i tabindex="${w === best[0] && h === best[1] ? 0 : -1}" role="img" style="background:${col(v)}" data-t="${DW[w]} at ${hh(H0 + h)}" data-v="${num(v, 1)}" aria-label="${DW[w]} ${hh(H0 + h)}: ${num(v, 1)} orders"></i>`).join("")).join("");
+  const tip = $("#heat").nextElementSibling, box = [...document.querySelectorAll("#heat i")], show = c => { const p = $("#heat").getBoundingClientRect(), r = c.getBoundingClientRect(); tip.innerHTML = `<b>${c.dataset.t}</b><div><span>Average orders</span><span>${c.dataset.v}</span></div>`; tip.style.visibility = "visible"; tip.style.left = Math.max(0, Math.min(p.width - tip.offsetWidth, r.left - p.left - tip.offsetWidth / 2)) + "px"; tip.style.top = r.top - p.top - tip.offsetHeight - 8 + "px"; };
+  box.forEach((c, i) => { c.onpointerenter = c.onfocus = () => show(c); c.onpointerleave = c.onblur = () => tip.style.visibility = "hidden"; c.onkeydown = e => { const k = { ArrowRight: 1, ArrowLeft: -1, ArrowDown: NH, ArrowUp: -NH }[e.key]; if (k && box[i + k]) { e.preventDefault(); box[i + k].focus(); } }; });
+}
+function menu() {
+  const q = (from, to) => { const r = MENU.map(([name]) => ({ name, sold: 0, rev: 0, cost: 0 })); for (let d = from; d < to; d++) for (const k of cells(d)) for (let p = 0; p < NP; p++) { const n = qty[k * NP + p]; r[p].sold += n; r[p].rev += n * MENU[p][1]; r[p].cost += n * cost(d, p); } return r; };
+  const old = q(N - 2 * S.per, N - S.per), rows = q(N - S.per, N).map((r, p) => ({ ...r, ch: old[p].rev ? 100 * (r.rev / old[p].rev - 1) : 0, mar: r.rev ? 100 * (1 - r.cost / r.rev) : 0, prof: r.rev - r.cost })), max = Math.max(...rows.map(r => r.rev));
+  rows.sort((a, b) => (S.sort === "name" ? a.name.localeCompare(b.name) : a[S.sort] - b[S.sort]) * S.dir);
+  const cols = [["name", "Dish"], ["sold", "Sold"], ["rev", "Revenue"], ["ch", "Change"], ["mar", "Margin"], ["prof", "Profit"]];
+  $("#menu").innerHTML = `<thead><tr>${cols.map(([k, n]) => `<th class="${k === "name" ? "" : "n"}"${S.sort === k ? ` aria-sort="${S.dir > 0 ? "ascending" : "descending"}"` : ""}><button data-k="${k}">${n}${S.sort === k ? (S.dir > 0 ? " ↑" : " ↓") : ""}</button></th>`).join("")}</tr></thead><tbody>${rows.map(r => `<tr><td>${r.name}</td><td class="n">${num(r.sold)}</td><td class="n">${num(r.rev)}<span class="mbar" aria-hidden="true"><i style="width:${r.rev / max * 100}%"></i></span></td><td class="n">${showDelta(M.rev, r.ch)}</td><td class="n ${r.mar < 55 ? "bad" : ""}">${num(r.mar, 1)}%</td><td class="n">${num(r.prof)}</td></tr>`).join("")}</tbody>`;
+  $("#menu").querySelectorAll("button").forEach(b => b.onclick = () => { const k = b.dataset.k; S.dir = S.sort === k ? -S.dir : k === "name" ? 1 : -1; S.sort = k; menu(); $(`#menu [data-k=${k}]`).focus(); });
+}
+const label = (i, step) => step > 1 ? `${fmtD(i)} to ${fmtD(i + step - 1, true)}` : fmtD(i, true);
+function render() {
+  const a = sum(N - S.per, N), b = sum(N - 2 * S.per, N - S.per), m = M[S.m]; data = series();
+  document.querySelectorAll("#per button").forEach(x => x.setAttribute("aria-pressed", +x.dataset.p === S.per)); $("#fb").value = S.b; $("#fc").value = S.c; $("#reset").hidden = S.b < 0 && S.c < 0;
+  $("#kpis").innerHTML = Object.entries(M).map(([k, x]) => { const d = delta(x, x.of(a), x.of(b)); return `<button data-m="${k}" aria-pressed="${S.m === k}"><span>${x.name}</span><b>${x.f(x.of(a))}</b><span class="${d < -.05 ? "bad" : ""}">${showDelta(x, d)} on the period before</span></button>`; }).join("");
+  document.querySelectorAll("#kpis button").forEach(x => x.onclick = () => { S.m = x.dataset.m; render(); $(`#kpis [data-m=${S.m}]`).focus(); });
+  $("#ct").textContent = m.name + (data.step > 1 ? " by week" : " by day"); $("#cn").textContent = [S.b < 0 ? "All branches" : BR[S.b], S.c < 0 ? "all order types" : CH[S.c].toLowerCase()].join(", ") + `. ${fmtD(N - S.per)} to ${fmtD(N - 1, true)}.`;
+  $("#key").innerHTML = `<span><i></i>This period</span><span><i class="p"></i>Period before</span><span><i class="f"></i>Forecast, from the last eight weeks</span>`;
+  $("#plot").hidden = S.table; $("#tbl").hidden = !S.table; $("#tv").textContent = S.table ? "Show as chart" : "Show as table"; $("#tv").setAttribute("aria-pressed", S.table);
+  $("#tbl").innerHTML = S.table ? `<table><thead><tr><th>Date</th><th class="n">${m.name}</th><th class="n">Period before</th></tr></thead><tbody>${data.now.map((r, i) => `<tr><td>${label(r.i, data.step)}</td><td class="n">${m.f(m.of(r))}</td><td class="n">${m.f(m.of(data.was[i]))}</td></tr>`).join("")}${data.next.map(r => `<tr><td>${label(r.i, data.step)}, forecast</td><td class="n">${m.f(m.of(r))}</td><td></td></tr>`).join("")}</tbody></table>` : "";
+  if (!S.table) chart(); point(-1); why(a, b); branches(); heat(); menu();
+}
+$("#per").innerHTML = PER.map(([p, n]) => `<button data-p="${p}">${n}</button>`).join(""); document.querySelectorAll("#per button").forEach(b => b.onclick = () => { S.per = +b.dataset.p; render(); });
+$("#fb").innerHTML = `<option value="-1">All branches</option>` + BR.map((n, i) => `<option value="${i}">${n}</option>`).join(""); $("#fc").innerHTML = `<option value="-1">All order types</option>` + CH.map((n, i) => `<option value="${i}">${n}</option>`).join("");
+$("#fb").onchange = e => { S.b = +e.target.value; render(); }; $("#fc").onchange = e => { S.c = +e.target.value; render(); }; $("#reset").onclick = () => { S.b = S.c = -1; render(); $("#fb").focus(); }; $("#tv").onclick = () => { S.table = !S.table; render(); };
+$("#csv").onclick = () => { const rows = [["date", "branch", "order_type", "orders", "revenue", "cost"]]; for (let d = N - S.per; d < N; d++) for (let b = 0; b < NB; b++) if (S.b < 0 || S.b === b) for (let c = 0; c < NC; c++) if (S.c < 0 || S.c === c) { const r = sum(d, d + 1, b, c); rows.push([date(d).toISOString().slice(0, 10), BR[b], CH[c], r.ord, r.rev, r.cost.toFixed(2)]); }
+  const u = URL.createObjectURL(new Blob([rows.map(r => r.join(",")).join("\n")], { type: "text/csv" })); Object.assign(document.createElement("a"), { href: u, download: "sales.csv" }).click(); setTimeout(() => URL.revokeObjectURL(u), 1000); };
+addEventListener("resize", () => { if (!S.table) chart(); }); document.fonts.ready.then(render); render();
+</script></body></html>
