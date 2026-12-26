@@ -45,8 +45,8 @@ html:not(.js) .tile{margin-bottom:16px;min-height:200px}html:not(.js) .foot{disp
 .cap{position:absolute;left:var(--pad);bottom:max(12px,20*var(--u));font-size:max(14px,16*var(--u));line-height:1.3;color:var(--soft)}
 
 .t-photo{background:#D9D9DC;container-type:size}
-.t-photo img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 70%}
-@container (min-aspect-ratio:5/4){.t-photo img{object-position:50% 50%}}
+.t-photo img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 100%}
+@container (min-aspect-ratio:5/4){.t-photo img{object-position:50% 64%}}
 .t-head p{position:absolute;inset:var(--pad);font-size:max(27px,84*var(--u));line-height:1.03;letter-spacing:-.03em;font-weight:500}
 .t-years p{position:absolute;inset:var(--pad);font-size:max(18px,34*var(--u));line-height:1.18;letter-spacing:-.015em}
 .t-flow canvas{position:absolute;inset:0;width:100%;height:100%}
